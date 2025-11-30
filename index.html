@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>1440TIME™ Daily & Weekly</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .master-container {
+            display: flex;
+            gap: 40px;
+            padding: 20px;
+            max-width: 1200px;
+            width: 100%;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .container {
+            text-align: center;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(255, 176, 0, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            min-width: 350px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, transparent, #FFB000, transparent);
+            border-radius: 20px;
+            opacity: 0;
+            z-index: -1;
+            transition: opacity 0.3s ease;
+        }
+
+        .container:hover::before {
+            opacity: 0.3;
+            animation: rotate 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .title {
+            font-size: 2.2rem;
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            color: #fff;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .tm {
+            font-size: 0.5em;
+            vertical-align: super;
+            letter-spacing: 0.05em;
+        }
+
+        .time-label {
+            font-size: 1.2rem;
+            color: #FFB000;
+            margin-bottom: 20px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            font-weight: bold;
+            text-shadow: 0 0 15px #FF8C00;
+        }
+
+        .minutes-display {
+            font-size: 7rem;
+            font-weight: bold;
+            color: #FFB000;
+            text-shadow: 
+                0 0 20px #FF8C00,
+                0 0 40px #FF8C00,
+                0 0 60px #FF8C00,
+                0 0 80px #FF8C00,
+                0 0 100px #FF8C00,
+                inset 0 0 20px rgba(255, 140, 0, 0.5);
+            margin: 20px 0;
+            letter-spacing: 0.1em;
+            animation: pulse 2s ease-in-out infinite;
+            font-family: 'Courier New', monospace;
+            min-height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                filter: brightness(1);
+            }
+            50% {
+                filter: brightness(1.2);
+            }
+        }
+
+        .progress-container {
+            margin: 25px auto;
+            position: relative;
+        }
+
+        .progress-bar {
+            display: flex;
+            height: 22px;
+            background: #111;
+            border-radius: 3px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .progress-segment {
+            flex: 1;
+            height: 100%;
+            border-right: 1px solid #000;
+            transition: all 0.3s ease;
+        }
+
+        .progress-segment:last-child {
+            border-right: none;
+        }
+
+        .progress-segment.filled {
+            background: linear-gradient(to bottom, #FFB000, #FF8C00);
+            box-shadow: 
+                0 0 5px #FF8C00,
+                inset 0 1px 2px rgba(255, 255, 255, 0.3);
+        }
+
+        .progress-segment.empty {
+            background: #222;
+        }
+
+        .depletion-text {
+            color: #FFB000;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            letter-spacing: 0.1em;
+            text-shadow: 0 0 10px #FF8C00;
+        }
+
+        .arrow {
+            display: inline-block;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(3px);
+            }
+        }
+
+        .total-asset {
+            font-size: 2.5rem;
+            color: #FFB000;
+            margin-top: 20px;
+            font-weight: bold;
+            text-shadow: 
+                0 0 15px #FF8C00,
+                0 0 30px #FF8C00;
+            font-family: 'Courier New', monospace;
+        }
+
+        .label {
+            color: #888;
+            font-size: 0.8rem;
+            letter-spacing: 0.2em;
+            margin-top: 10px;
+            text-transform: uppercase;
+        }
+
+        /* Critical warning state */
+        .critical .minutes-display {
+            animation: critical-pulse 0.5s ease-in-out infinite;
+            color: #FF4444;
+            text-shadow: 
+                0 0 20px #FF0000,
+                0 0 40px #FF0000,
+                0 0 60px #FF0000;
+        }
+
+        @keyframes critical-pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.8;
+                transform: scale(1.02);
+            }
+        }
+
+        /* Ambient particles */
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #FFB000;
+            border-radius: 50%;
+            opacity: 0;
+            animation: float 10s infinite linear;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0% {
+                opacity: 0;
+                transform: translateY(100vh) translateX(0);
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100vh) translateX(100px);
+            }
+        }
+
+        .warning-badge {
+            display: inline-block;
+            background: linear-gradient(45deg, #FF4444, #FF0000);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 20px;
+            animation: warning-pulse 1s ease-in-out infinite;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            display: none;
+        }
+
+        .critical .warning-badge {
+            display: inline-block;
+        }
+
+        @keyframes warning-pulse {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(255, 0, 0, 0.8);
+            }
+        }
+
+        .current-time {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 0.1em;
+        }
+
+        .current-time span {
+            color: #FFB000;
+            text-shadow: 0 0 5px #FF8C00;
+        }
+
+        .zone-indicator {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255, 176, 0, 0.1);
+            color: #FFB000;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            border: 1px solid rgba(255, 176, 0, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .master-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .container {
+                min-width: 300px;
+            }
+            
+            .minutes-display {
+                font-size: 5rem;
+            }
+            
+            .title {
+                font-size: 1.8rem;
+            }
+        }
+
+        .seconds-ticker {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 0.2em;
+        }
+
+        .seconds-ticker span {
+            color: #FF8C00;
+            text-shadow: 0 0 5px #FF8C00;
+        }
+    </style>
+</head>
+<body>
+    <div class="current-time">
+        <span id="currentTime"></span> EST
+    </div>
+
+    <div class="master-container">
+        <!-- Daily Countdown -->
+        <div class="container" id="dailyContainer">
+            <div class="zone-indicator">Daily</div>
+            <h1 class="title">1440TIME<span class="tm">™</span></h1>
+            <div class="time-label">TODAY</div>
+            
+            <div class="minutes-display" id="dailyMinutes">000</div>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="dailyProgressBar"></div>
+                <div class="depletion-text">
+                    <span id="dailyPercentDepleted">0</span>% DEPLETED <span class="arrow">↓</span>
+                </div>
+            </div>
+            
+            <div class="total-asset" id="dailyTotal">1440</div>
+            <div class="label">DAILY ASSET</div>
+            
+            <div class="seconds-ticker">
+                <span id="dailySeconds">00</span> SECONDS
+            </div>
+            
+            <div class="warning-badge">CRITICAL DEPLETION</div>
+        </div>
+
+        <!-- Weekly Countdown -->
+        <div class="container" id="weeklyContainer">
+            <div class="zone-indicator">Weekly</div>
+            <h1 class="title">1440TIME<span class="tm">™</span></h1>
+            <div class="time-label">THIS WEEK</div>
+            
+            <div class="minutes-display" id="weeklyMinutes">0000</div>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="weeklyProgressBar"></div>
+                <div class="depletion-text">
+                    <span id="weeklyPercentDepleted">0</span>% DEPLETED <span class="arrow">↓</span>
+                </div>
+            </div>
+            
+            <div class="total-asset" id="weeklyTotal">10080</div>
+            <div class="label">WEEKLY ASSET</div>
+            
+            <div class="seconds-ticker">
+                <span id="weeklySeconds">00</span> SECONDS
+            </div>
+            
+            <div class="warning-badge">CRITICAL DEPLETION</div>
+        </div>
+    </div>
+
+    <script>
+        // Create progress bar segments
+        function initProgressBar(barId, segmentCount) {
+            const progressBar = document.getElementById(barId);
+            for (let i = 0; i < segmentCount; i++) {
+                const segment = document.createElement('div');
+                segment.className = 'progress-segment empty';
+                progressBar.appendChild(segment);
+            }
+        }
+
+        initProgressBar('dailyProgressBar', 24);  // 24 hours
+        initProgressBar('weeklyProgressBar', 30); // 30 segments for week
+
+        // Create ambient particles
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 10 + 's';
+            particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+            document.body.appendChild(particle);
+            
+            setTimeout(() => particle.remove(), 20000);
+        }
+
+        // Create particles periodically
+        setInterval(createParticle, 2000);
+
+        function getNYTime() {
+            // Get current time in NY timezone
+            return new Date(new Date().toLocaleString("en-US", {timeZone: "America/New_York"}));
+        }
+
+        function updateCountdowns() {
+            const now = getNYTime();
+            
+            // Update current time display
+            const timeStr = now.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false 
+            });
+            document.getElementById('currentTime').textContent = timeStr;
+            
+            // DAILY COUNTDOWN
+            const endOfDay = new Date(now);
+            endOfDay.setHours(23, 59, 59, 999);
+            
+            const msRemainingDay = endOfDay - now;
+            const minutesRemainingDay = Math.floor(msRemainingDay / 60000);
+            const secondsRemainingDay = Math.floor((msRemainingDay % 60000) / 1000);
+            
+            const totalDayMinutes = 1440;
+            // Calculate minutes used based on what's remaining
+            const minutesUsedDay = totalDayMinutes - minutesRemainingDay;
+            const percentDepletedDay = Math.floor((minutesUsedDay / totalDayMinutes) * 100);
+            
+            // Update daily display
+            document.getElementById('dailyMinutes').textContent = minutesRemainingDay.toString().padStart(3, '0');
+            document.getElementById('dailySeconds').textContent = (59 - (secondsRemainingDay % 60)).toString().padStart(2, '0');
+            document.getElementById('dailyPercentDepleted').textContent = percentDepletedDay;
+            
+            // Update daily progress bar
+            const dailySegments = document.querySelectorAll('#dailyProgressBar .progress-segment');
+            const filledDailySegments = Math.floor((percentDepletedDay / 100) * dailySegments.length);
+            
+            dailySegments.forEach((segment, index) => {
+                if (index < filledDailySegments) {
+                    segment.classList.add('filled');
+                    segment.classList.remove('empty');
+                } else {
+                    segment.classList.remove('filled');
+                    segment.classList.add('empty');
+                }
+            });
+            
+            // Add critical state for daily
+            const dailyContainer = document.getElementById('dailyContainer');
+            if (percentDepletedDay > 90) {
+                dailyContainer.classList.add('critical');
+            } else {
+                dailyContainer.classList.remove('critical');
+            }
+            
+            // WEEKLY COUNTDOWN
+            // Week runs Monday 00:00 to Sunday 23:59:59
+            const endOfWeek = new Date(now);
+            const dayOfWeek = endOfWeek.getDay();
+            const daysUntilSunday = dayOfWeek === 0 ? 0 : 7 - dayOfWeek;
+            endOfWeek.setDate(endOfWeek.getDate() + daysUntilSunday);
+            endOfWeek.setHours(23, 59, 59, 999);
+            
+            const msRemainingWeek = endOfWeek - now;
+            const minutesRemainingWeek = Math.floor(msRemainingWeek / 60000);
+            const secondsRemainingWeek = Math.floor((msRemainingWeek % 60000) / 1000);
+            
+            const totalWeekMinutes = 10080;
+            // Calculate minutes used based on what's remaining
+            const minutesUsedWeek = totalWeekMinutes - minutesRemainingWeek;
+            const percentDepletedWeek = Math.floor((minutesUsedWeek / totalWeekMinutes) * 100);
+            
+            // Update weekly display
+            document.getElementById('weeklyMinutes').textContent = minutesRemainingWeek.toString().padStart(4, '0');
+            document.getElementById('weeklySeconds').textContent = (59 - (secondsRemainingWeek % 60)).toString().padStart(2, '0');
+            document.getElementById('weeklyPercentDepleted').textContent = percentDepletedWeek;
+            
+            // Update weekly progress bar
+            const weeklySegments = document.querySelectorAll('#weeklyProgressBar .progress-segment');
+            const filledWeeklySegments = Math.floor((percentDepletedWeek / 100) * weeklySegments.length);
+            
+            weeklySegments.forEach((segment, index) => {
+                if (index < filledWeeklySegments) {
+                    segment.classList.add('filled');
+                    segment.classList.remove('empty');
+                } else {
+                    segment.classList.remove('filled');
+                    segment.classList.add('empty');
+                }
+            });
+            
+            // Add critical state for weekly
+            const weeklyContainer = document.getElementById('weeklyContainer');
+            if (percentDepletedWeek > 90) {
+                weeklyContainer.classList.add('critical');
+            } else {
+                weeklyContainer.classList.remove('critical');
+            }
+        }
+
+        // Initial update
+        updateCountdowns();
+        
+        // Update every second for real-time display
+        setInterval(updateCountdowns, 1000);
+        
+        // Add keyboard shortcut to reload
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'r' || e.key === 'R') {
+                updateCountdowns();
+            }
+        });
+    </script>
+</body>
+</html>
