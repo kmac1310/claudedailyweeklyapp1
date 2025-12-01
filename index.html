@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>1440TIME™ Daily & Weekly</title>
+    <title>1440TIME™ Command Center</title>
     <style>
         * {
             margin: 0;
@@ -12,7 +12,7 @@
         }
 
         body {
-            background: #000;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
             display: flex;
             justify-content: center;
@@ -20,6 +20,19 @@
             min-height: 100vh;
             overflow-x: hidden;
             position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(255, 176, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(0, 200, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
         }
 
         .master-container {
@@ -30,55 +43,80 @@
             width: 100%;
             flex-wrap: wrap;
             justify-content: center;
+            position: relative;
+            z-index: 1;
         }
 
         .container {
             text-align: center;
-            padding: 30px;
-            background: rgba(0, 0, 0, 0.8);
-            border: 1px solid rgba(255, 176, 0, 0.1);
-            border-radius: 20px;
-            backdrop-filter: blur(10px);
-            min-width: 350px;
+            padding: 35px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 25px;
+            backdrop-filter: blur(20px);
+            min-width: 380px;
             position: relative;
             overflow: hidden;
+            transition: transform 0.3s ease;
         }
 
-        .container::before {
+        .container:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Daily container - Golden theme */
+        .daily-container {
+            border: 2px solid rgba(255, 176, 0, 0.3);
+            box-shadow: 
+                0 0 30px rgba(255, 176, 0, 0.2),
+                inset 0 0 30px rgba(255, 176, 0, 0.05);
+        }
+
+        .daily-container::before {
             content: '';
             position: absolute;
-            top: -2px;
-            left: -2px;
-            right: -2px;
-            bottom: -2px;
-            background: linear-gradient(45deg, transparent, #FFB000, transparent);
-            border-radius: 20px;
-            opacity: 0;
-            z-index: -1;
-            transition: opacity 0.3s ease;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #FFB000, transparent);
+            animation: scan 3s linear infinite;
         }
 
-        .container:hover::before {
-            opacity: 0.3;
-            animation: rotate 3s linear infinite;
+        /* Weekly container - Electric Blue/Violet theme */
+        .weekly-container {
+            border: 2px solid rgba(0, 200, 255, 0.3);
+            box-shadow: 
+                0 0 30px rgba(0, 200, 255, 0.2),
+                inset 0 0 30px rgba(100, 0, 255, 0.05);
         }
 
-        @keyframes rotate {
+        .weekly-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #00C8FF, #6400FF, transparent);
+            animation: scan 3s linear infinite;
+        }
+
+        @keyframes scan {
             0% {
-                transform: rotate(0deg);
+                transform: translateX(-100%);
             }
             100% {
-                transform: rotate(360deg);
+                transform: translateX(100%);
             }
         }
 
         .title {
             font-size: 2.2rem;
-            font-weight: 300;
-            letter-spacing: 0.15em;
+            font-weight: 200;
+            letter-spacing: 0.2em;
             color: #fff;
-            margin-bottom: 10px;
-            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+            margin-bottom: 15px;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
         }
 
         .tm {
@@ -87,88 +125,193 @@
             letter-spacing: 0.05em;
         }
 
-        .time-label {
-            font-size: 1.2rem;
+        /* Daily specific styling */
+        .daily-container .time-label {
+            font-size: 1.3rem;
             color: #FFB000;
-            margin-bottom: 20px;
-            letter-spacing: 0.2em;
+            margin-bottom: 25px;
+            letter-spacing: 0.3em;
             text-transform: uppercase;
-            font-weight: bold;
-            text-shadow: 0 0 15px #FF8C00;
+            font-weight: 600;
+            text-shadow: 0 0 20px #FF8C00;
         }
 
-        .minutes-display {
-            font-size: 7rem;
+        .daily-container .minutes-display {
+            font-size: 7.5rem;
             font-weight: bold;
             color: #FFB000;
             text-shadow: 
-                0 0 20px #FF8C00,
-                0 0 40px #FF8C00,
+                0 0 30px #FF8C00,
                 0 0 60px #FF8C00,
-                0 0 80px #FF8C00,
-                0 0 100px #FF8C00,
-                inset 0 0 20px rgba(255, 140, 0, 0.5);
-            margin: 20px 0;
-            letter-spacing: 0.1em;
-            animation: pulse 2s ease-in-out infinite;
+                0 0 90px #FF8C00,
+                0 0 120px #FF8C00;
+            margin: 30px 0;
+            letter-spacing: 0.15em;
+            animation: golden-pulse 2s ease-in-out infinite;
             font-family: 'Courier New', monospace;
-            min-height: 140px;
+            min-height: 150px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
-        @keyframes pulse {
+        @keyframes golden-pulse {
             0%, 100% {
                 filter: brightness(1);
+                transform: scale(1);
             }
             50% {
-                filter: brightness(1.2);
+                filter: brightness(1.3);
+                transform: scale(1.02);
+            }
+        }
+
+        /* Weekly specific styling */
+        .weekly-container .time-label {
+            font-size: 1.3rem;
+            background: linear-gradient(90deg, #00C8FF, #6400FF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 25px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            font-weight: 600;
+            filter: drop-shadow(0 0 20px rgba(0, 200, 255, 0.8));
+        }
+
+        .weekly-container .minutes-display {
+            font-size: 7.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #00E5FF, #00C8FF, #6400FF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 30px rgba(0, 200, 255, 0.8))
+                    drop-shadow(0 0 60px rgba(100, 0, 255, 0.6));
+            margin: 30px 0;
+            letter-spacing: 0.15em;
+            animation: electric-pulse 2s ease-in-out infinite;
+            font-family: 'Courier New', monospace;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes electric-pulse {
+            0%, 100% {
+                filter: drop-shadow(0 0 30px rgba(0, 200, 255, 0.8))
+                        drop-shadow(0 0 60px rgba(100, 0, 255, 0.6))
+                        brightness(1);
+                transform: scale(1);
+            }
+            50% {
+                filter: drop-shadow(0 0 50px rgba(0, 200, 255, 1))
+                        drop-shadow(0 0 100px rgba(100, 0, 255, 0.8))
+                        brightness(1.2);
+                transform: scale(1.02);
             }
         }
 
         .progress-container {
-            margin: 25px auto;
+            margin: 30px auto;
             position: relative;
         }
 
         .progress-bar {
             display: flex;
-            height: 22px;
-            background: #111;
-            border-radius: 3px;
+            height: 24px;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 12px;
             overflow: hidden;
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
         }
 
         .progress-segment {
             flex: 1;
             height: 100%;
-            border-right: 1px solid #000;
+            border-right: 1px solid rgba(0, 0, 0, 0.5);
             transition: all 0.3s ease;
+            position: relative;
         }
 
         .progress-segment:last-child {
             border-right: none;
         }
 
-        .progress-segment.filled {
-            background: linear-gradient(to bottom, #FFB000, #FF8C00);
+        /* Daily progress bar */
+        .daily-container .progress-segment.filled {
+            background: linear-gradient(135deg, #FFD700, #FFB000, #FF8C00);
             box-shadow: 
-                0 0 5px #FF8C00,
-                inset 0 1px 2px rgba(255, 255, 255, 0.3);
+                0 0 10px #FF8C00,
+                inset 0 2px 4px rgba(255, 255, 255, 0.4);
+        }
+
+        .daily-container .progress-segment.filled::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        /* Weekly progress bar */
+        .weekly-container .progress-segment.filled {
+            background: linear-gradient(135deg, #00E5FF, #00C8FF, #6400FF);
+            box-shadow: 
+                0 0 10px rgba(0, 200, 255, 0.8),
+                inset 0 2px 4px rgba(255, 255, 255, 0.4);
+        }
+
+        .weekly-container .progress-segment.filled::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
         }
 
         .progress-segment.empty {
-            background: #222;
+            background: rgba(50, 50, 50, 0.5);
         }
 
-        .depletion-text {
+        /* Daily depletion text */
+        .daily-container .depletion-text {
             color: #FFB000;
-            font-size: 0.9rem;
-            margin-top: 10px;
-            letter-spacing: 0.1em;
-            text-shadow: 0 0 10px #FF8C00;
+            font-size: 1rem;
+            margin-top: 15px;
+            letter-spacing: 0.15em;
+            text-shadow: 0 0 15px #FF8C00;
+            font-weight: 600;
+        }
+
+        /* Weekly depletion text */
+        .weekly-container .depletion-text {
+            background: linear-gradient(90deg, #00C8FF, #6400FF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1rem;
+            margin-top: 15px;
+            letter-spacing: 0.15em;
+            font-weight: 600;
+            filter: drop-shadow(0 0 15px rgba(0, 200, 255, 0.8));
         }
 
         .arrow {
@@ -181,72 +324,124 @@
                 transform: translateY(0);
             }
             50% {
-                transform: translateY(3px);
+                transform: translateY(4px);
             }
         }
 
-        .total-asset {
-            font-size: 2.5rem;
+        /* Daily total asset */
+        .daily-container .total-asset {
+            font-size: 2.8rem;
             color: #FFB000;
-            margin-top: 20px;
+            margin-top: 25px;
             font-weight: bold;
             text-shadow: 
-                0 0 15px #FF8C00,
-                0 0 30px #FF8C00;
+                0 0 20px #FF8C00,
+                0 0 40px #FF8C00;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Weekly total asset */
+        .weekly-container .total-asset {
+            font-size: 2.8rem;
+            background: linear-gradient(135deg, #00E5FF, #6400FF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-top: 25px;
+            font-weight: bold;
+            filter: drop-shadow(0 0 25px rgba(0, 200, 255, 0.8));
             font-family: 'Courier New', monospace;
         }
 
         .label {
-            color: #888;
-            font-size: 0.8rem;
-            letter-spacing: 0.2em;
+            color: #999;
+            font-size: 0.85rem;
+            letter-spacing: 0.25em;
             margin-top: 10px;
             text-transform: uppercase;
+            font-weight: 300;
         }
 
-        /* Critical warning state */
-        .critical .minutes-display {
-            animation: critical-pulse 0.5s ease-in-out infinite;
+        /* Critical warning state for daily */
+        .daily-container.critical .minutes-display {
+            animation: critical-pulse-golden 0.5s ease-in-out infinite;
             color: #FF4444;
             text-shadow: 
-                0 0 20px #FF0000,
-                0 0 40px #FF0000,
-                0 0 60px #FF0000;
+                0 0 30px #FF0000,
+                0 0 60px #FF0000,
+                0 0 90px #FF0000;
         }
 
-        @keyframes critical-pulse {
+        /* Critical warning state for weekly */
+        .weekly-container.critical .minutes-display {
+            animation: critical-pulse-electric 0.5s ease-in-out infinite;
+            background: linear-gradient(135deg, #FF0066, #FF4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 30px rgba(255, 0, 0, 0.8))
+                    drop-shadow(0 0 60px rgba(255, 0, 102, 0.6));
+        }
+
+        @keyframes critical-pulse-golden {
             0%, 100% {
                 opacity: 1;
                 transform: scale(1);
             }
             50% {
-                opacity: 0.8;
-                transform: scale(1.02);
+                opacity: 0.85;
+                transform: scale(1.03);
+            }
+        }
+
+        @keyframes critical-pulse-electric {
+            0%, 100% {
+                filter: drop-shadow(0 0 30px rgba(255, 0, 0, 0.8))
+                        drop-shadow(0 0 60px rgba(255, 0, 102, 0.6))
+                        brightness(1);
+                transform: scale(1);
+            }
+            50% {
+                filter: drop-shadow(0 0 50px rgba(255, 0, 0, 1))
+                        drop-shadow(0 0 100px rgba(255, 0, 102, 0.8))
+                        brightness(1.2);
+                transform: scale(1.03);
             }
         }
 
         /* Ambient particles */
-        .particle {
+        .particle-golden {
             position: absolute;
-            width: 2px;
-            height: 2px;
+            width: 3px;
+            height: 3px;
             background: #FFB000;
             border-radius: 50%;
             opacity: 0;
-            animation: float 10s infinite linear;
-            pointer-events: none;
+            animation: float-golden 12s infinite linear;
+            box-shadow: 0 0 10px #FFB000;
         }
 
-        @keyframes float {
+        .particle-electric {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: linear-gradient(135deg, #00C8FF, #6400FF);
+            border-radius: 50%;
+            opacity: 0;
+            animation: float-electric 12s infinite linear;
+            box-shadow: 0 0 10px #00C8FF;
+        }
+
+        @keyframes float-golden {
             0% {
                 opacity: 0;
                 transform: translateY(100vh) translateX(0);
             }
             10% {
-                opacity: 1;
+                opacity: 0.8;
             }
             90% {
-                opacity: 1;
+                opacity: 0.8;
             }
             100% {
                 opacity: 0;
@@ -254,18 +449,37 @@
             }
         }
 
+        @keyframes float-electric {
+            0% {
+                opacity: 0;
+                transform: translateY(100vh) translateX(0);
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100vh) translateX(-100px);
+            }
+        }
+
         .warning-badge {
             display: inline-block;
-            background: linear-gradient(45deg, #FF4444, #FF0000);
+            background: linear-gradient(45deg, #FF0066, #FF4444);
             color: white;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            margin-top: 20px;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            margin-top: 25px;
             animation: warning-pulse 1s ease-in-out infinite;
             text-transform: uppercase;
-            letter-spacing: 0.1em;
+            letter-spacing: 0.15em;
+            font-weight: 600;
             display: none;
+            box-shadow: 0 4px 15px rgba(255, 0, 102, 0.5);
         }
 
         .critical .warning-badge {
@@ -274,72 +488,128 @@
 
         @keyframes warning-pulse {
             0%, 100% {
-                box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+                box-shadow: 0 0 30px rgba(255, 0, 102, 0.6);
+                transform: scale(1);
             }
             50% {
-                box-shadow: 0 0 40px rgba(255, 0, 0, 0.8);
+                box-shadow: 0 0 50px rgba(255, 0, 102, 0.9);
+                transform: scale(1.05);
             }
         }
 
         .current-time {
-            position: absolute;
+            position: fixed;
             top: 20px;
             right: 20px;
-            color: #666;
-            font-size: 0.9rem;
+            color: #888;
+            font-size: 1rem;
             font-family: 'Courier New', monospace;
             letter-spacing: 0.1em;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .current-time span {
-            color: #FFB000;
-            text-shadow: 0 0 5px #FF8C00;
+            background: linear-gradient(90deg, #FFB000, #00C8FF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
         }
 
         .zone-indicator {
             position: absolute;
-            top: 10px;
-            left: 10px;
-            background: rgba(255, 176, 0, 0.1);
-            color: #FFB000;
-            padding: 5px 10px;
-            border-radius: 5px;
-            font-size: 0.7rem;
-            letter-spacing: 0.1em;
+            top: 15px;
+            left: 15px;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
             text-transform: uppercase;
-            border: 1px solid rgba(255, 176, 0, 0.3);
+            font-weight: 600;
+        }
+
+        .daily-container .zone-indicator {
+            background: rgba(255, 176, 0, 0.15);
+            color: #FFB000;
+            border: 1px solid rgba(255, 176, 0, 0.4);
+            text-shadow: 0 0 10px #FF8C00;
+        }
+
+        .weekly-container .zone-indicator {
+            background: rgba(0, 200, 255, 0.15);
+            color: #00C8FF;
+            border: 1px solid rgba(0, 200, 255, 0.4);
+            text-shadow: 0 0 10px #00C8FF;
         }
 
         @media (max-width: 768px) {
             .master-container {
                 flex-direction: column;
-                gap: 20px;
+                gap: 30px;
             }
             
             .container {
-                min-width: 300px;
+                min-width: 320px;
+                padding: 25px;
             }
             
             .minutes-display {
-                font-size: 5rem;
+                font-size: 5.5rem !important;
             }
             
             .title {
-                font-size: 1.8rem;
+                font-size: 1.9rem;
+            }
+            
+            .current-time {
+                top: 10px;
+                right: 10px;
+                font-size: 0.85rem;
             }
         }
 
         .seconds-ticker {
-            font-size: 0.8rem;
-            color: #666;
-            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #777;
+            margin-top: 15px;
             font-family: 'Courier New', monospace;
-            letter-spacing: 0.2em;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
         }
 
-        .seconds-ticker span {
+        .daily-container .seconds-ticker span {
             color: #FF8C00;
-            text-shadow: 0 0 5px #FF8C00;
+            text-shadow: 0 0 8px #FF8C00;
+            font-weight: bold;
+        }
+
+        .weekly-container .seconds-ticker span {
+            color: #00C8FF;
+            text-shadow: 0 0 8px #00C8FF;
+            font-weight: bold;
+        }
+
+        .tagline {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #666;
+            font-size: 0.8rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .tagline span {
+            background: linear-gradient(90deg, #FFB000, #00C8FF, #6400FF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
         }
     </style>
 </head>
@@ -350,7 +620,7 @@
 
     <div class="master-container">
         <!-- Daily Countdown -->
-        <div class="container" id="dailyContainer">
+        <div class="container daily-container" id="dailyContainer">
             <div class="zone-indicator">Daily</div>
             <h1 class="title">1440TIME<span class="tm">™</span></h1>
             <div class="time-label">TODAY</div>
@@ -365,17 +635,17 @@
             </div>
             
             <div class="total-asset" id="dailyTotal">1440</div>
-            <div class="label">DAILY ASSET</div>
+            <div class="label">Daily Asset</div>
             
             <div class="seconds-ticker">
-                <span id="dailySeconds">00</span> SECONDS
+                <span id="dailySeconds">00</span> seconds
             </div>
             
-            <div class="warning-badge">CRITICAL DEPLETION</div>
+            <div class="warning-badge">⚠ CRITICAL DEPLETION</div>
         </div>
 
         <!-- Weekly Countdown -->
-        <div class="container" id="weeklyContainer">
+        <div class="container weekly-container" id="weeklyContainer">
             <div class="zone-indicator">Weekly</div>
             <h1 class="title">1440TIME<span class="tm">™</span></h1>
             <div class="time-label">THIS WEEK</div>
@@ -390,14 +660,18 @@
             </div>
             
             <div class="total-asset" id="weeklyTotal">10080</div>
-            <div class="label">WEEKLY ASSET</div>
+            <div class="label">Weekly Asset</div>
             
             <div class="seconds-ticker">
-                <span id="weeklySeconds">00</span> SECONDS
+                <span id="weeklySeconds">00</span> seconds
             </div>
             
-            <div class="warning-badge">CRITICAL DEPLETION</div>
+            <div class="warning-badge">⚠ CRITICAL DEPLETION</div>
         </div>
+    </div>
+
+    <div class="tagline">
+        <span>Control the Clock</span> · Control the Game
     </div>
 
     <script>
@@ -412,22 +686,23 @@
         }
 
         initProgressBar('dailyProgressBar', 24);  // 24 hours
-        initProgressBar('weeklyProgressBar', 30); // 30 segments for week
+        initProgressBar('weeklyProgressBar', 35); // 35 segments for better granularity
 
         // Create ambient particles
-        function createParticle() {
+        function createParticle(type) {
             const particle = document.createElement('div');
-            particle.className = 'particle';
+            particle.className = type === 'golden' ? 'particle-golden' : 'particle-electric';
             particle.style.left = Math.random() * 100 + '%';
-            particle.style.animationDelay = Math.random() * 10 + 's';
-            particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+            particle.style.animationDelay = Math.random() * 12 + 's';
+            particle.style.animationDuration = (12 + Math.random() * 8) + 's';
             document.body.appendChild(particle);
             
             setTimeout(() => particle.remove(), 20000);
         }
 
         // Create particles periodically
-        setInterval(createParticle, 2000);
+        setInterval(() => createParticle('golden'), 3000);
+        setInterval(() => createParticle('electric'), 3500);
 
         function getNYTime() {
             // Get current time in NY timezone
